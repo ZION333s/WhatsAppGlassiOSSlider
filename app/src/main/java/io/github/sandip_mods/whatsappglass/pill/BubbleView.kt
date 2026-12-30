@@ -42,7 +42,9 @@ internal class BubbleView(
     private val tick = object : Runnable {
         override fun run() {
             safe("bubble") {
-                layout(0, 0, bar.width, bar.height)
+                // Room around the bar so the bubble can pop out of it.
+                val pad = (48f * density).toInt()
+                layout(-pad, -pad, bar.width + pad, bar.height + pad)
                 running = motion.isMoving()
                 if (!running) pill.alpha = 1f
                 invalidate()
@@ -58,6 +60,14 @@ internal class BubbleView(
     fun start() {
         if (running) return
         running = true
+        var v: View? = bar
+        repeat(4) {
+            (v as? ViewGroup)?.let {
+                it.clipChildren = false
+                it.clipToPadding = false
+            }
+            v = v?.parent as? View
+        }
         bar.postOnAnimation(tick)
     }
 
@@ -69,7 +79,13 @@ internal class BubbleView(
     }
 
     override fun onDraw(canvas: Canvas) {
-        safe("bubble draw") { drawBubble(canvas) }
+        safe("bubble draw") {
+            val save = canvas.save()
+            // Back to the bar's coordinates.
+            canvas.translate(-left.toFloat(), -top.toFloat())
+            drawBubble(canvas)
+            canvas.restoreToCount(save)
+        }
     }
 
     private fun drawBubble(canvas: Canvas) {
@@ -92,11 +108,18 @@ internal class BubbleView(
         node.setPosition(0, 0, w, h)
         val c = node.beginRecording()
         try {
-            c.drawColor(if (dark) 0xFF1C1C1E.toInt() else 0xFFF2F2F7.toInt())
+            c.drawColor(if (dark) 0xFF2C2C30.toInt() else 0xFFF2F2F7.toInt())
             c.translate(w / 2f, h / 2f)
             val zoom = 1f + 0.25f * lift
             c.scale(zoom, zoom)
             c.translate(-(left + w / 2f), -(top + h / 2f))
+            // Like the demo: everything seen through the drop takes the accent colour.
+            val accent = android.graphics.Paint().apply {
+                colorFilter = android.graphics.PorterDuffColorFilter(
+                    0xFF21C063.toInt(), android.graphics.PorterDuff.Mode.SRC_IN,
+                )
+            }
+            val tinted = c.saveLayer(null, accent)
             for (tab in tabs) {
                 tabRect.set(0, 0, tab.width, tab.height)
                 bar.offsetDescendantRectToMyCoords(tab, tabRect)
@@ -105,6 +128,7 @@ internal class BubbleView(
                 tab.draw(c)
                 c.restoreToCount(save)
             }
+            c.restoreToCount(tinted)
         } finally {
             node.endRecording()
         }

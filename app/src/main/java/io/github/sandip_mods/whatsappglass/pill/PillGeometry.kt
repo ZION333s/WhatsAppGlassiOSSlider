@@ -32,7 +32,8 @@ internal class PillGeometry(
     val liftFactor: Float
         get() {
             val across = acrossEnd - acrossStart
-            return if (across <= 0f) 1f else (across + liftPx) / across
+            // Like the demo (78 over 56): the lifted pill pops out above and below the bar.
+            return if (across <= 0f) 1f else maxOf((across + liftPx) / across, if (vertical) 1f else 78f / 56f)
         }
 
     fun centerAt(pos: Double): Float {

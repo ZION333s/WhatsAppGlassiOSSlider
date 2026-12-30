@@ -390,8 +390,8 @@ internal class PillMotion(
         const val FINGER_LAG = 0.04
 
         /** Stretch per dp/s of speed, its maximum (12 %) and its smoothing. */
-        const val STRETCH_PER_DP_S = 0.00006
-        const val MAX_STRETCH = 0.12
+        const val STRETCH_PER_DP_S = 0.00012
+        const val MAX_STRETCH = 0.25
         const val STRETCH_SMOOTHING = 0.06
 
         /** A very long frame (app paused) must not fling the pill. */
