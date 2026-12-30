@@ -90,7 +90,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TopAppBar as MiuixTopAppBar
 import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.SliderPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.preference.WindowDropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -102,7 +101,6 @@ import androidx.compose.material3.Card as M3Card
 import androidx.compose.material3.Icon as M3Icon
 import androidx.compose.material3.IconButton as M3IconButton
 import androidx.compose.material3.Scaffold as M3Scaffold
-import androidx.compose.material3.Slider as M3Slider
 import androidx.compose.material3.Switch as M3Switch
 import androidx.compose.material3.Text as M3Text
 
@@ -433,15 +431,15 @@ internal fun SliderRow(
     onReset: () -> Unit,
 ) {
     if (isMiuix) {
-        SliderPreference(
-            value = value,
-            onValueChange = onChange,
-            title = title,
-            summary = summary,
-            valueText = valueText,
-            valueRange = range,
-            onValueChangeFinished = onFinished,
-            endActions = {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    MiuixText(title, fontWeight = FontWeight.Medium)
+                    if (summary != null) {
+                        MiuixText(summary, fontSize = MiuixTheme.textStyles.body2.fontSize, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    }
+                }
+                MiuixText(valueText, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                 if (canReset) {
                     MiuixText(
                         "Reset",
@@ -454,8 +452,9 @@ internal fun SliderRow(
                             .padding(horizontal = 4.dp),
                     )
                 }
-            },
-        )
+            }
+            LiquidSlider(value, onChange, onFinished, range)
+        }
     } else {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -475,13 +474,7 @@ internal fun SliderRow(
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                M3Slider(
-                    value = value,
-                    onValueChange = onChange,
-                    onValueChangeFinished = onFinished,
-                    valueRange = range,
-                    modifier = Modifier.weight(1f),
-                )
+                LiquidSlider(value, onChange, onFinished, range, Modifier.weight(1f).padding(end = 4.dp))
                 M3IconButton(onClick = onReset, enabled = canReset) {
                     M3Icon(Icons.Rounded.Refresh, "Reset")
                 }

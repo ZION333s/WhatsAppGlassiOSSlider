@@ -88,6 +88,8 @@ dependencies {
     // HyperOS style (the same one KernelSU Manager and InstaGlass use).
     implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.3")
     implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.3")
+    // Liquid glass slider (AndroidX Compose line of Backdrop).
+    implementation("io.github.kyant0:backdrop:1.0.6")
     // Material You palette generator.
     implementation("com.materialkolor:material-color-utilities-android:4.1.1")
 }
