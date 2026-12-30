@@ -106,7 +106,7 @@ internal object Settings {
         Number("pill_inset_v", "Top and bottom inset", Section.PILL,
             field = P::PILL_INSET_V_DP, min = 0f, max = 16f, unit = "dp"),
         Number("pill_lift", "Growth while moving", Section.PILL,
-            field = P::PILL_LIFT_DP, min = 0f, max = 16f, unit = "dp"),
+            field = P::PILL_LIFT_DP, min = 0f, max = 32f, unit = "dp"),
         Number("pill_squash", "Flatten while moving", Section.PILL,
             "How much the pill flattens when it moves fast.",
             field = P::PILL_SQUASH, min = 0f, max = 1f, unit = "%"),

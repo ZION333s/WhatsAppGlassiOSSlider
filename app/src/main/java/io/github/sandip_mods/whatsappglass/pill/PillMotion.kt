@@ -74,6 +74,41 @@ internal class PillMotion(
 
     private val restRect = Rect()
 
+    /** Called whenever the pill starts moving. */
+    var onMotion: (() -> Unit)? = null
+
+    /**
+     * What is on screen at [now]: rest rect moved by out[0], scaled by out[1] and out[2].
+     * out[3] is how lifted it is (0..1). False when there is nothing to show.
+     */
+    fun sample(now: Long, rect: Rect, out: FloatArray): Boolean {
+        val g = geometry ?: return false
+        if (restRect.isEmpty || !isMoving(now)) return false
+        rect.set(restRect)
+        val p = plan
+        val pos: Double
+        val along: Double
+        val across: Double
+        val long: Double
+        if (isDragging || p == null) {
+            pos = travel.value
+            along = liftAlong.value
+            across = liftAcross.value
+            long = stretch
+        } else {
+            pos = p.at(S_POS, now).toDouble()
+            along = p.at(S_LIFT_A, now).toDouble()
+            across = p.at(S_LIFT_C, now).toDouble()
+            long = p.at(S_STRETCH, now).toDouble()
+        }
+        val k = g.liftFactor - 1f
+        out[0] = g.offsetAt(pos)
+        out[1] = (g.widthFactorAt(pos) * (1 + k * along) * (1 + long)).toFloat()
+        out[2] = ((1 + k * across) * (1 - GlassParams.PILL_SQUASH * long)).toFloat()
+        out[3] = along.toFloat().coerceIn(0f, 1f)
+        return true
+    }
+
     // ---- Commands ----
 
     override fun animateTo(next: Int) {
@@ -99,6 +134,7 @@ internal class PillMotion(
         travel.velocity = 0.0
         lift(animationsEnabled())
         startLive()
+        onMotion?.invoke()
     }
 
     override fun dragTo(position: Float) {
@@ -290,6 +326,7 @@ internal class PillMotion(
         player.play(scaleAcross(), tracks[STATE_SIZE + 2])
         // The view now holds the final values: leave the springs the same.
         rest()
+        onMotion?.invoke()
     }
 
     private fun cancelPlan() {

@@ -39,7 +39,7 @@ internal object GlassParams {
     @JvmField var TINT_ALPHA_LIGHT = 0.08f
     @JvmField var PILL_INSET_H_DP = 3f
     @JvmField var PILL_INSET_V_DP = 5f
-    @JvmField var PILL_LIFT_DP = 6f
+    @JvmField var PILL_LIFT_DP = 14f
     @JvmField var PILL_SQUASH = 0.18f
 
     // ---- Touch ----

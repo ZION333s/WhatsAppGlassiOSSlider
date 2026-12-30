@@ -22,6 +22,7 @@ internal class PillHost(
 ) {
     val view = PillView(bar.context)
     val motion = PillMotion(view, initialIndex, renderThread)
+    private val bubble = BubbleView(bar, tabs, view, motion)
     private val capsuleRect = RectF()
     private val tabRect = Rect()
 
@@ -30,11 +31,18 @@ internal class PillHost(
 
     fun attach() {
         bar.overlay.add(view)
+        if (!vertical) {
+            bar.overlay.add(bubble)
+            motion.onMotion = bubble::start
+        }
         refresh()
     }
 
     fun detach() {
         motion.stop()
+        motion.onMotion = null
+        bubble.stop()
+        bar.overlay.remove(bubble)
         bar.overlay.remove(view)
     }
 
